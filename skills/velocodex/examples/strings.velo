@@ -1,0 +1,21 @@
+// strings.velo - std:str, f-string interpolation, StrBuilder.
+// Run: velocodex run strings.velo
+import "std:str"
+
+let parts = split("a,b,c", ",")
+println(len(parts))
+println(join(parts, "-"))
+println(trim("  velo  "))
+println(upper("velo"))
+println(replace("hello world", "world", "velo"))
+println(contains("velocodex", "code"))
+
+var b = sb_new()
+for i in 0..<5:
+    sb_append(b, f"{i}")
+println(sb_str(b))
+
+let (bad_ok, bad_value) = parse_int("nope")
+println(bad_ok)
+println(bad_value)
+println(format_float(1.5))

@@ -1,5 +1,11 @@
 // velocodex-mcp: native MCP documentation server for the Velocodex language.
+// Direct-point tools only: one tool, one job, no arguments, no search.
+// The tool name is the address of the answer, so an AI client never has to
+// guess what exists or probe with blind queries.
 import "docs.velo"
+import "direct.velo"
+import "registry.velo"
+import "skill.velo"
 import "std:json" as json
 import "std:json"
 import "std:io" as io
@@ -31,69 +37,29 @@ dfn esc(s: Str) -> Str:
         i = i + 1
     return out
 
-dfn lower_str(s: Str) -> Str:
-    var bytes: [Int] = make_array(0, 0)
-    var i = 0
-    while i < len(s):
-        var c = s[i]
-        if c >= 65 and c <= 90:
-            c = c + 32
-        push(bytes, c)
-        i = i + 1
-    return str_from_bytes(bytes)
-
-dfn find_sub(hay: Str, needle: Str) -> Int:
-    if len(needle) == 0:
-        return 0
-    var i = 0
-    while i + len(needle) <= len(hay):
-        if slice(hay, i, i + len(needle)) == needle:
-            return i
-        i = i + 1
-    return 0 - 1
-
-dfn doc_all() -> Str:
-    return doc_language() + "\n\n---\n\n" + doc_syntax() + "\n\n---\n\n" + doc_format() + "\n\n---\n\n" + doc_bridge() + "\n\n---\n\n" + doc_packages()
-
-dfn doc_for(topic: Str) -> Str:
-    if topic == "language":
-        return doc_language()
-    if topic == "syntax":
-        return doc_syntax()
-    if topic == "format":
-        return doc_format()
-    if topic == "bridge":
-        return doc_bridge()
-    if topic == "packages":
-        return doc_packages()
-    if topic == "all" or topic == "":
-        return doc_all()
+// doc_for maps each direct tool/resource name to its payload. "" = unknown.
+dfn doc_for(name: Str) -> Str:
+    if name == "skill":
+        return doc_skill()
+    if name == "skill_setup":
+        return doc_skill_setup()
+    if name == "examples":
+        return doc_examples()
+    if name == "traps":
+        return doc_traps()
+    if name == "setup":
+        return doc_setup()
+    if name == "install":
+        return doc_install()
+    if name == "tutorial":
+        return doc_tutorial()
+    if name == "syntax":
+        return doc_syntax() + doc_syntax_addendum()
+    if name == "guide":
+        return doc_language() + doc_guide_addendum()
+    if name == "package_list":
+        return doc_package_list()
     return ""
-
-dfn search_docs(query: Str) -> Str:
-    var q = lower_str(query)
-    if len(q) == 0:
-        return "Provide a non-empty query."
-    var text = doc_all()
-    var out = ""
-    var count = 0
-    var start = 0
-    var i = 0
-    while i <= len(text):
-        if i == len(text) or text[i] == 10:
-            var line = slice(text, start, i)
-            if find_sub(lower_str(line), q) >= 0:
-                if count > 0:
-                    out = out + "\n"
-                out = out + line
-                count = count + 1
-                if count >= 80:
-                    return out
-            start = i + 1
-        i = i + 1
-    if count == 0:
-        return "No documentation matches: " + query
-    return out
 
 dfn ok_result(idRaw: Str, result: Str) -> Unit:
     io.stdout_write("{\"jsonrpc\":\"2.0\",\"id\":" + idRaw + ",\"result\":" + result + "}\n")
@@ -106,12 +72,39 @@ dfn err_result(idRaw: Str, code: Int, msg: Str) -> Unit:
 dfn text_result(text: Str) -> Str:
     return "{\"content\":[{\"type\":\"text\",\"text\":\"" + esc(text) + "\"}]}"
 
+dfn tool_json(name: Str, description: Str) -> Str:
+    return "{\"name\":\"velocodex_" + name + "\",\"description\":\"" + description + "\",\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false}}"
+
 dfn tools_json() -> Str:
-    return "{\"tools\":[{\"name\":\"velocodex_docs\",\"description\":\"Get Velocodex documentation by topic\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"topic\":{\"type\":\"string\",\"enum\":[\"language\",\"syntax\",\"format\",\"bridge\",\"packages\",\"all\"]}},\"required\":[\"topic\"]}},{\"name\":\"velocodex_search\",\"description\":\"Search all Velocodex documentation\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"query\":{\"type\":\"string\"}},\"required\":[\"query\"]}},{\"name\":\"velocodex_list_tools\",\"description\":\"List available documentation tools\",\"inputSchema\":{\"type\":\"object\",\"properties\":{}}}]}"
-    return "{}"
+    var out = "{\"tools\":["
+    out = out + tool_json("skill", "The Velocodex agent skill, exactly as installed: inner loop, write-this-not-that, everyday signatures, packages that already exist, memory, platform blocks, pitfalls, CLI, install. Call this first when writing, fixing, or shipping Velocodex code.")
+    out = out + "," + tool_json("skill_setup", "Install the Velocodex skill and this MCP server into an AI agent: where the skill folder goes per agent, MCP client configuration, updating, and verification. Call this when setting up an agent for Velocodex.")
+    out = out + "," + tool_json("examples", "Complete runnable Velocodex example programs: hello, a language tour, platform blocks for every target, and strings. Call this for a whole program to copy and run, not fragments.")
+    out = out + "," + tool_json("traps", "Velocodex pitfalls and diagnostic codes: assignment never declares, match does not return, parse_int tuple, platform VLE3303, package traps, and what each common VLE code means. Call this when code fails or behaves surprisingly.")
+    out = out + "," + tool_json("setup", "Velocodex setup: verify the compiler, create a project, VS Code extension and themes, MCP client configuration, daily commands. Call this first when setting up a machine, editor, or project.")
+    out = out + "," + tool_json("install", "Install Velocodex: one-command installers for Linux and Windows, manual release assets, PATH, verification, VS Code extension, updating. Call this when the compiler is missing or outdated.")
+    out = out + "," + tool_json("tutorial", "Velocodex tutorial: hello world, variables, dfn functions, show(x), control flow, structs, enums, match, arrays, strings, projects, packages, cross-platform builds, platform blocks, and a one-import window. Call this to learn or teach Velocodex step by step.")
+    out = out + "," + tool_json("syntax", "Velocodex syntax reference: exact grammar for literals, types, imports, declarations, statements, expressions, operators, patterns, functions, directives, and platform header blocks. Call this before writing or fixing Velocodex code.")
+    out = out + "," + tool_json("guide", "Velocodex language guide: types, declarations, functions and closures, control flow, strings, modules, memory, concurrency, tooling, and the 0.3.1 notes. Call this for how the language behaves, not just how it is spelled.")
+    out = out + "," + tool_json("package_list", "Velocodex package list: alias names only, resolved live from registry.toml in velocodex-dev/velo-registry on every call. Call this before adding a package; never invent a package name.")
+    return out + "]}"
+
+dfn resource_json(name: Str, title: Str) -> Str:
+    return "{\"uri\":\"velocodex://" + name + "\",\"name\":\"" + title + "\",\"mimeType\":\"text/markdown\"}"
 
 dfn resources_json() -> Str:
-    return "{\"resources\":[{\"uri\":\"velocodex://docs/language\",\"name\":\"Velocodex Language Guide\",\"mimeType\":\"text/markdown\"},{\"uri\":\"velocodex://docs/syntax\",\"name\":\"Velocodex Syntax Reference\",\"mimeType\":\"text/markdown\"},{\"uri\":\"velocodex://docs/format\",\"name\":\"Velocodex Format and Style\",\"mimeType\":\"text/markdown\"},{\"uri\":\"velocodex://docs/bridge\",\"name\":\"Velocodex Native Libraries and Bridge\",\"mimeType\":\"text/markdown\"},{\"uri\":\"velocodex://docs/packages\",\"name\":\"Velocodex Packages and Standard Library\",\"mimeType\":\"text/markdown\"}]}"
+    var out = "{\"resources\":["
+    out = out + resource_json("skill", "Velocodex Skill")
+    out = out + "," + resource_json("skill_setup", "Install the Velocodex Skill and MCP Server")
+    out = out + "," + resource_json("examples", "Velocodex Examples")
+    out = out + "," + resource_json("traps", "Velocodex Traps and Diagnostic Codes")
+    out = out + "," + resource_json("setup", "Velocodex Setup")
+    out = out + "," + resource_json("install", "Install Velocodex")
+    out = out + "," + resource_json("tutorial", "Velocodex Tutorial")
+    out = out + "," + resource_json("syntax", "Velocodex Syntax Reference")
+    out = out + "," + resource_json("guide", "Velocodex Language Guide")
+    out = out + "," + resource_json("package_list", "Velocodex Package List")
+    return out + "]}"
 
 dfn get_str(obj: Json, key: Str) -> Str:
     var v = json.obj_get(obj, key)
@@ -130,7 +123,8 @@ dfn handle(req: Json, idRaw: Str, hasId: Bool) -> Unit:
             var proto = get_str(params, "protocolVersion")
             if len(proto) == 0:
                 proto = "2024-11-05"
-            var res = "{\"protocolVersion\":\"" + esc(proto) + "\",\"capabilities\":{\"tools\":{},\"resources\":{}},\"serverInfo\":{\"name\":\"velocodex-mcp\",\"version\":\"0.1.3\"}}"
+            var instructions = "Velocodex documentation, direct-point tools only. Pick the tool by the job: velocodex_skill first for the workflow and rules, velocodex_skill_setup to install the skill or this server into an agent, velocodex_examples for whole runnable programs, velocodex_traps when code fails, velocodex_setup to set up, velocodex_install to install, velocodex_tutorial to learn step by step, velocodex_syntax for exact grammar before writing code, velocodex_guide for language behavior, velocodex_package_list for live registry alias names only. Never guess syntax, commands, or package names."
+            var res = "{\"protocolVersion\":\"" + esc(proto) + "\",\"capabilities\":{\"tools\":{},\"resources\":{}},\"serverInfo\":{\"name\":\"velocodex-mcp\",\"version\":\"0.2.0\"},\"instructions\":\"" + esc(instructions) + "\"}"
             ok_result(idRaw, res)
         return
     if method == "notifications/initialized" or method == "initialized":
@@ -150,43 +144,27 @@ dfn handle(req: Json, idRaw: Str, hasId: Bool) -> Unit:
     if method == "resources/read":
         if hasId:
             var uri = get_str(params, "uri")
-            var topic = ""
-            if uri == "velocodex://docs/language":
-                topic = "language"
-            if uri == "velocodex://docs/syntax":
-                topic = "syntax"
-            if uri == "velocodex://docs/format":
-                topic = "format"
-            if uri == "velocodex://docs/bridge":
-                topic = "bridge"
-            if uri == "velocodex://docs/packages":
-                topic = "packages"
-            if len(topic) == 0:
-                err_result(idRaw, -32602, "unknown resource: " + uri)
+            var name = ""
+            if slice(uri, 0, 12) == "velocodex://":
+                name = slice(uri, 12, len(uri))
+            var text = doc_for(name)
+            if len(text) == 0:
+                err_result(idRaw, -32602, "unknown resource: " + uri + " (valid: velocodex://skill, velocodex://skill_setup, velocodex://examples, velocodex://traps, velocodex://setup, velocodex://install, velocodex://tutorial, velocodex://syntax, velocodex://guide, velocodex://package_list)")
             else:
-                var res = "{\"contents\":[{\"uri\":\"" + esc(uri) + "\",\"mimeType\":\"text/markdown\",\"text\":\"" + esc(doc_for(topic)) + "\"}]}"
+                var res = "{\"contents\":[{\"uri\":\"" + esc(uri) + "\",\"mimeType\":\"text/markdown\",\"text\":\"" + esc(text) + "\"}]}"
                 ok_result(idRaw, res)
         return
     if method == "tools/call":
         if hasId:
             var name = get_str(params, "name")
-            var args = json.obj_get(params, "arguments")
-            if name == "velocodex_docs":
-                var topic = get_str(args, "topic")
-                var text = doc_for(topic)
-                if len(text) == 0:
-                    err_result(idRaw, -32602, "unknown topic: " + topic)
-                else:
-                    ok_result(idRaw, text_result(text))
+            var short = ""
+            if slice(name, 0, 10) == "velocodex_":
+                short = slice(name, 10, len(name))
+            var text = doc_for(short)
+            if len(text) == 0:
+                err_result(idRaw, -32602, "unknown tool: " + name + " (valid: velocodex_skill, velocodex_skill_setup, velocodex_examples, velocodex_traps, velocodex_setup, velocodex_install, velocodex_tutorial, velocodex_syntax, velocodex_guide, velocodex_package_list)")
             else:
-                if name == "velocodex_search":
-                    var q = get_str(args, "query")
-                    ok_result(idRaw, text_result(search_docs(q)))
-                else:
-                    if name == "velocodex_list_tools":
-                        ok_result(idRaw, text_result("Tools: velocodex_docs(language|syntax|format|bridge|packages|all), velocodex_search(query), velocodex_list_tools"))
-                    else:
-                        err_result(idRaw, -32602, "unknown tool: " + name)
+                ok_result(idRaw, text_result(text))
         return
     if hasId:
         err_result(idRaw, -32601, "method not found: " + method)

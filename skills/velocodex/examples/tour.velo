@@ -1,0 +1,53 @@
+// tour.velo - variables, dfn, show, control flow, struct, enum, match,
+// arrays, strings. Run: velocodex run tour.velo
+import "std:str"
+
+let name = "velo"
+var count = 41
+count = count + 1
+
+dfn greet(who: Str) -> Str:
+    return show(f"hello, {who}")
+
+let message = greet(name)
+println(message)
+println(count)
+
+for i in 0..<5:
+    if i % 2 == 0:
+        println(f"{i} even")
+    else:
+        println(f"{i} odd")
+
+struct Point:
+    x: Int
+    y: Int
+
+enum Shape:
+    Circle(Int)
+    Square(Int)
+    Empty
+
+dfn area(shape: Shape) -> Int:
+    match shape:
+        case Shape.Circle(r):
+            return 3 * r * r
+        case Shape.Square(w):
+            return w * w
+        case Shape.Empty:
+            return 0
+    return 0
+
+let p = Point(3, 4)
+println(p.x + p.y)
+println(area(Shape.Square(5)))
+
+var xs = [3, 1, 2]
+push(xs, 4)
+println(len(xs))
+println(xs[0])
+println(slice("velocodex", 0, 4))
+
+let (ok, value) = parse_int("42")
+if ok:
+    println(value)

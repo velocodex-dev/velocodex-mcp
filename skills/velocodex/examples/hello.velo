@@ -1,0 +1,5 @@
+// hello.velo - no main function: top-level statements are the entry point.
+dfn greet(name: Str) -> Str:
+    return f"hello, {name}"
+
+println(greet("velo"))

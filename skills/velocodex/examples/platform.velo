@@ -1,0 +1,21 @@
+// platform.velo - one source, every target. The matching platform block
+// compiles; the others are removed before checking. A name defined only
+// for another platform is error VLE3303, never a silent guess.
+// Check each target: velocodex check platform.velo -t linux_arm64
+[windows_x64]:
+    dfn backend_name() -> Str:
+        return "Direct3D 12"
+
+[linux_x64]:
+    dfn backend_name() -> Str:
+        return "Vulkan"
+
+[linux_arm64]:
+    dfn backend_name() -> Str:
+        return "Vulkan ARM64"
+
+[wasm32]:
+    dfn backend_name() -> Str:
+        return "browser"
+
+println(backend_name())

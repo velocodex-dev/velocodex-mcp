@@ -1,23 +1,57 @@
 # velocodex-mcp
 
-Native Velocodex documentation server implementing the Model Context Protocol (MCP) over stdio.
+Native Velocodex documentation server implementing the Model Context
+Protocol (MCP) over stdio.
 
-It gives AI clients complete, current Velocodex documentation without reading compiler source:
-- language guide
-- syntax reference
-- format/style/project guide
-- native libraries & bridge guide (Rust/Go/C FFI)
-- official packages and standard library overview
-- full-text documentation search
+Direct-point tools only: one tool, one job, no arguments, no search. The
+tool name is the address of the answer, so an AI client never has to guess
+what exists or probe with blind queries.
 
-## Prebuilt binaries
+## Tools
 
-Download the v0.1.3 binaries directly:
+| Tool | Call it when |
+|---|---|
+| `velocodex_skill` | Writing, fixing, or shipping Velocodex code: the agent skill itself |
+| `velocodex_skill_setup` | Installing the skill or this MCP server into an agent |
+| `velocodex_examples` | A whole runnable program to copy and run |
+| `velocodex_traps` | Code fails or behaves surprisingly: pitfalls and VLE codes |
+| `velocodex_setup` | Setting up a machine, editor, MCP client, or project |
+| `velocodex_install` | The compiler is missing or outdated |
+| `velocodex_tutorial` | Learning or teaching Velocodex step by step |
+| `velocodex_syntax` | Writing or fixing code: the exact grammar |
+| `velocodex_guide` | How the language behaves |
+| `velocodex_package_list` | Adding a package: alias names only, resolved live from `velo-registry/registry.toml` |
 
-- [Windows x64](https://github.com/velocodex-dev/velocodex-mcp/releases/download/v0.1.3/velocodex-mcp-windows-x64.exe)
-- [Linux x64](https://github.com/velocodex-dev/velocodex-mcp/releases/download/v0.1.3/velocodex-mcp-linux-x64)
-- [Linux ARM64](https://github.com/velocodex-dev/velocodex-mcp/releases/download/v0.1.3/velocodex-mcp-linux-arm64)
-- [All releases](https://github.com/velocodex-dev/velocodex-mcp/releases/latest)
+The same ten documents are exposed as resources: `velocodex://skill`,
+`velocodex://skill_setup`, `velocodex://examples`, `velocodex://traps`,
+`velocodex://setup`, `velocodex://install`, `velocodex://tutorial`,
+`velocodex://syntax`, `velocodex://guide`, and `velocodex://package_list`.
+
+## Agent skill
+
+This repository also ships a standard agent skill in
+[`skills/velocodex/`](skills/velocodex/SKILL.md): `SKILL.md` (inner loop,
+write-this-not-that, everyday signatures, packages that already exist,
+pitfalls, CLI, install) plus `references/` (language, errors, packages,
+traps) and runnable `examples/`. Copy the folder into your agent's skills
+directory, for example:
+
+```sh
+cp -r skills/velocodex ~/.claude/skills/velocodex
+```
+
+Full instructions for the skill and the MCP server together:
+[docs/skill-setup.md](docs/skill-setup.md), or call the
+`velocodex_skill_setup` tool. The MCP payloads for `velocodex_skill`,
+`velocodex_skill_setup`, `velocodex_examples`, and `velocodex_traps` are
+generated from those exact files by `tools/gen_skill.velo`
+(`velocodex run tools/gen_skill.velo`), so the installed skill and the
+served skill can never drift.
+
+Content targets Velocodex 0.3.1 (Alpha): `show(x)`, platform header blocks
+with `VLE3303`, per-project `.velo/cache`, `add --global`, package types,
+extension commands, and the one-import `pkg:velo-ui/ui` window API.
+
 ## Build
 
 ```powershell
@@ -42,14 +76,12 @@ MCP client configuration example (stdio):
 }
 ```
 
-Tools exposed:
-- `velocodex_docs` with argument `topic`: `language`, `syntax`, `format`, `bridge`, `packages`, `all`
-- `velocodex_search` with argument `query`
-- `velocodex_list_tools`
+## Prebuilt binaries
 
-Resources exposed:
-- `velocodex://docs/language`
-- `velocodex://docs/syntax`
-- `velocodex://docs/format`
-- `velocodex://docs/bridge`
-- `velocodex://docs/packages`
+Download the latest binaries from the
+[releases page](https://github.com/velocodex-dev/velocodex-mcp/releases/latest):
+Windows x64, Linux x64, and Linux ARM64.
+
+## License
+
+MIT OR Apache-2.0.

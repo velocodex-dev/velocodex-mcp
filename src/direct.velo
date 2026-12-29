@@ -1,0 +1,414 @@
+// Direct-point documentation payloads for velocodex-mcp 0.2.0.
+// One tool, one job. No search: the tool name is the answer's address.
+
+dfn doc_setup() -> Str:
+    return """
+# Velocodex Setup
+
+Current release: Velocodex 0.3.1 (Alpha). Targets: windows_x64, linux_x64,
+linux_arm64, wasm32. There is no main function: top-level statements are the
+entry point. Indentation opens blocks, a colon ends a block header, and there
+are no braces or semicolons in ordinary code.
+
+## 1. Verify the compiler
+
+    velocodex --version
+    # velocodex 0.3.1 (Alpha)
+
+If the command is not found, call velocodex_install first.
+
+## 2. Create a project
+
+    velocodex new app
+    cd app
+    velocodex run
+    velocodex check
+    velocodex build
+
+Project mode works from the folder containing velo.toml: build, check, and
+run need no file argument. A loose script needs no project:
+
+    velocodex run hello.velo
+    velocodex build hello.velo -o hello.exe
+
+## 3. VS Code
+
+Install the bundled extension from the release assets, then pick the
+Velocodex Dark or Velocodex Light theme:
+
+    code --install-extension velocodex-vscode-0.3.1.vsix
+
+The extension provides syntax highlighting, diagnostics, completion, hover,
+semantic tokens, snippets, and platform-block dimming. Set
+velocodex.targetPlatform to auto, windows_x64, linux_x64, linux_arm64, or
+wasm32 to choose which platform blocks stay bright.
+
+## 4. MCP client
+
+Point any MCP client at this server over stdio:
+
+    {
+      "mcpServers": {
+        "velocodex": {
+          "command": "path/to/velocodex-mcp"
+        }
+      }
+    }
+
+Then use the direct tools, one job each: velocodex_skill,
+velocodex_skill_setup, velocodex_examples, velocodex_traps,
+velocodex_setup, velocodex_install, velocodex_tutorial, velocodex_syntax,
+velocodex_guide, velocodex_package_list. Do not guess package names,
+syntax, or commands: call the matching tool. To install the agent skill
+itself (SKILL.md plus references and examples), call velocodex_skill_setup.
+
+## 5. Daily commands
+
+    velocodex check src/main.velo [--json]
+    velocodex run src/main.velo [-- args]
+    velocodex build src/main.velo -o app.exe
+    velocodex build src/main.velo -t linux_x64 -o app
+    velocodex build src/main.velo -t linux_arm64 -o app
+    velocodex build src/main.velo -t wasm32 -o app.wasm
+    velocodex check src/main.velo -t windows_x64
+    velocodex fmt -w src/main.velo
+    velocodex doc src/main.velo -o API.md
+    velocodex lsp
+
+## 6. Packages in a project
+
+    velocodex add http
+    velocodex install
+    velocodex update
+    velocodex tree
+
+A project with velo.toml keeps its dependencies inside its own .velo/cache,
+so copying the project copies its dependencies. A loose script with no
+velo.toml uses the shared environment instead:
+
+    velocodex add --global http
+
+Call velocodex_package_list for every exact package name and import path.
+"""
+
+dfn doc_install() -> Str:
+    return """
+# Install Velocodex
+
+Current release: Velocodex 0.3.1 (Alpha), 100% self-hosting. No C, no LLVM,
+no other language, no other toolchain.
+
+## One command
+
+Linux x64 / Linux ARM64:
+
+    curl -fsSL https://raw.githubusercontent.com/velocodex-dev/velocodex/main/install.sh | sh
+
+Windows x64 (PowerShell):
+
+    irm https://raw.githubusercontent.com/velocodex-dev/velocodex/main/install.ps1 | iex
+
+The installer detects the platform, downloads the standalone binary, puts
+velocodex on your user PATH, and verifies the version.
+
+## Manual download
+
+Release page:
+https://github.com/velocodex-dev/velocodex/releases/tag/v0.3.1-alpha
+
+Assets:
+- velocodex-windows-x64.exe  (Windows x64)
+- velocodex-linux-x64        (Linux x64)
+- velocodex-linux-arm64      (Linux ARM64)
+- velocodex-vscode-0.3.1.vsix (VS Code extension)
+- SHA256SUMS.txt             (checksums for the assets above)
+
+On Linux, make the binary executable and put it on PATH:
+
+    chmod +x velocodex-linux-x64
+    mv velocodex-linux-x64 ~/.local/bin/velocodex
+
+## Verify
+
+    velocodex --version
+    # velocodex 0.3.1 (Alpha)
+
+    printf 'println("hello, velo")\\n' > hello.velo
+    velocodex run hello.velo
+    # hello, velo
+
+## VS Code extension
+
+    code --install-extension velocodex-vscode-0.3.1.vsix
+
+Then select the Velocodex Dark or Velocodex Light theme.
+
+## Update
+
+Re-run the one-command installer, or download the newer release asset and
+replace the binary. Projects pin their own dependencies in velo.lock, so
+updating the compiler does not silently change a project's packages.
+
+## Next step
+
+Call velocodex_setup for editor, MCP, and project setup, or
+velocodex_tutorial to write your first programs.
+"""
+
+dfn doc_tutorial() -> Str:
+    return """
+# Velocodex Tutorial
+
+Write like a script, ship a tiny native executable. No main function:
+top-level statements run in order. Blocks use indentation and a colon.
+There are no braces and no semicolons.
+
+## 1. Hello
+
+hello.velo:
+
+    println("hello, velo")
+
+    velocodex run hello.velo
+    velocodex build hello.velo -o hello.exe
+
+## 2. Variables and functions
+
+dfn is short for "define function". let is immutable, var is mutable, and
+assignment alone never declares a variable.
+
+    let name = "velo"
+    var count = 41
+    count = count + 1
+
+    dfn greet(who: Str) -> Str:
+        return f"hello, {who}"
+
+    println(greet(name))
+    println(count)
+
+show(x) prints x and returns it, so a function can display and return the
+same value in one expression:
+
+    dfn greet2(who: Str) -> Str:
+        return show(f"hello, {who}")
+
+    let message = greet2("velo")   // prints, and message holds the text
+
+## 3. Control flow
+
+    for i in 0..<5:
+        if i % 2 == 0:
+            println(f"{i} even")
+        else:
+            println(f"{i} odd")
+
+    var n = 3
+    while n > 0:
+        println(n)
+        n = n - 1
+
+## 4. Structs, enums, match
+
+    struct Point:
+        x: Int
+        y: Int
+
+    enum Shape:
+        Circle(Int)
+        Square(Int)
+        Empty
+
+    dfn area(shape: Shape) -> Int:
+        match shape:
+            case Shape.Circle(r):
+                return 3 * r * r
+            case Shape.Square(w):
+                return w * w
+            case Shape.Empty:
+                return 0
+        return 0
+
+    let p = Point(3, 4)
+    println(p.x + p.y)
+    println(area(Shape.Square(5)))
+
+## 5. Arrays and strings
+
+    var xs = [3, 1, 2]
+    push(xs, 4)
+    println(len(xs))
+    println(xs[0])
+
+    let who = "world"
+    println(f"hello {who}, {1 + 1}")
+    println(slice("velocodex", 0, 4))
+
+parse_int from std:str returns a (Bool, Int) tuple: the Bool says whether
+parsing succeeded.
+
+    import "std:str"
+
+    let (ok, value) = parse_int("42")
+    if ok:
+        println(value)
+
+## 6. A real project
+
+    velocodex new app
+    cd app
+    velocodex run
+    velocodex check
+    velocodex build
+
+velo.toml declares the package. type is library, app, or extension.
+
+    [package]
+    name = "app"
+    version = "0.1.0"
+    type = "app"
+    velocodex = ">=0.3.1"
+
+## 7. Add a package
+
+Call velocodex_package_list for exact names. Inside a project:
+
+    velocodex add http
+
+Then import it:
+
+    import "pkg:http" as h
+    import "pkg:http/server" as srv
+
+Dependencies materialize into the project's own .velo/cache and are pinned
+in velo.lock. Copying the project copies its dependencies; no re-add is
+needed. For a loose script with no velo.toml, install once globally:
+
+    velocodex add --global http
+
+## 8. One source, every platform
+
+Ordinary code cross-compiles as-is:
+
+    velocodex build src/main.velo -t windows_x64 -o app.exe
+    velocodex build src/main.velo -t linux_x64 -o app
+    velocodex build src/main.velo -t linux_arm64 -o app-arm
+    velocodex build src/main.velo -t wasm32 -o app.wasm
+
+Low-level platform code goes in a platform header block. The matching block
+is compiled, the others are removed before checking. A name defined only
+for another platform is error VLE3303, never a silent guess. A fallback
+keeps partial features cross-compiling:
+
+    [windows_x64]:
+        dfn backend_name() -> Str:
+            return "Direct3D 12"
+
+    [linux_x64]:
+        dfn backend_name() -> Str:
+            return "Vulkan"
+
+    [wasm32]:
+        dfn backend_name() -> Str:
+            return "browser"
+
+Check any target without building:
+
+    velocodex check src/main.velo -t linux_arm64
+
+## 9. A window with one import
+
+    velocodex add velo-ui
+
+    import "pkg:velo-ui/ui"
+
+    var win = window_open(960, 600, "hello velo")
+    if not win.ok:
+        panic(win.error)
+    window_text(win, 48.0, 72.0, 32, "hello, velo", color_rgb(36, 41, 58))
+    window_present(win)
+    window_close(win)
+
+The same source builds for Windows (Direct3D 12) and Linux (Vulkan); the
+compilation target selects the backend inside the library. velo-gpu is a
+dependency of velo-ui and is installed with it.
+
+## Next step
+
+velocodex_syntax for the exact grammar, velocodex_guide for the full
+language guide, velocodex_package_list for every package.
+"""
+
+// doc_package_list lives in registry.velo: aliases are resolved live
+// from velo-registry on every call, never embedded here.
+
+dfn doc_guide_addendum() -> Str:
+    return """
+
+---
+
+# Velocodex 0.3.1 notes (these override older text above)
+
+- show(x) prints x exactly like println(x) and returns x with its original
+  type. Supported: Str, Int, Float, Bool, enums. Aggregates, Unit, and Ptr
+  are rejected with VLE4001. A user definition named show wins over the
+  builtin.
+- parse_int returns (Bool, Int): (true, value) on success, (false, 0) on
+  bad input or overflow. -9223372036854775808 is valid.
+- Platform header blocks: [windows_x64]:, [linux_x64]:, [linux_arm64]:,
+  [wasm32]: at top level or inside a function. The matching block is
+  spliced in place; other blocks are removed before import resolution and
+  checking. No platform block means ordinary cross-platform code. A name
+  defined only for another platform is error VLE3303. Check a target with
+  velocodex check <file.velo> -t <target>.
+- Packages: a project with velo.toml materializes dependencies into its
+  own .velo/cache (copy the project, dependencies included). Loose scripts
+  use velocodex add --global <name> for one active version in the shared
+  environment. --offline and --locked are supported on install/build/
+  check/run.
+- Package types: [package] type = "library", "app", or "extension". Only
+  libraries can be imported with pkg:. An extension adds a new compiler
+  command, declared in [extensions], with execution = "native" or
+  "inmemory-aot"; extensions cannot shadow built-in commands.
+- velo-ui gives one import, pkg:velo-ui/ui, and one window API
+  (window_open, window_frame, window_quad, window_text, window_image,
+  window_present, window_close) on Windows Direct3D 12, Linux Vulkan, and
+  wasm32 in the browser. velo-gpu is its dependency and installs with it.
+- Integer overflow wraps. Float formatting follows %g with 6 significant
+  digits. Runtime panics report file and line on every backend.
+"""
+
+dfn doc_syntax_addendum() -> Str:
+    return """
+
+---
+
+# Platform header blocks (0.3.1)
+
+    [windows_x64]:
+        dfn backend_name() -> Str:
+            return "Direct3D 12"
+
+    [linux_x64]:
+        dfn backend_name() -> Str:
+            return "Vulkan"
+
+    [linux_arm64]:
+        dfn backend_name() -> Str:
+            return "Vulkan ARM64"
+
+    [wasm32]:
+        dfn backend_name() -> Str:
+            return "browser"
+
+Valid names are exactly windows_x64, linux_x64, linux_arm64, wasm32.
+Blocks work at top level and inside functions, and nest. The matching
+block is spliced in place; other blocks are removed before imports are
+resolved and before checking, so their imports and names never leak into
+the target. Code with no platform block is ordinary cross-platform code.
+Referring to a name defined only for another platform is error VLE3303.
+An unknown platform name is error VLE2003 listing the valid targets.
+Check a target with velocodex check <file.velo> -t <target>.
+
+show(x) is a builtin: it prints x like println(x) and returns x.
+"""

@@ -1,0 +1,11 @@
+# Fixture registry: duplicate and malformed entries must not leak.
+[packages]
+http = "velocodex-dev/velo-http"
+velo-ui = "velocodex-dev/velo-ui"
+uuid = "velocodex-dev/velo-id"
+uuid = "velocodex-dev/velo-id"
+broken = "not-a-repo"
+bad alias = "velocodex-dev/velo-bad"
+
+[other]
+hidden = "velocodex-dev/velo-hidden"

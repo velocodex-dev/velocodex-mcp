@@ -1,0 +1,192 @@
+// Live official package registry for velocodex_package_list.
+//
+// The alias list is resolved from registry.toml in
+// velocodex-dev/velo-registry on every call. Nothing is embedded in this
+// binary, so publishing a package only means adding one registry entry.
+// Only alias names are returned: never the owner/repo mapping, import
+// guesses, descriptions, or a stale built-in list.
+//
+// VELOCODEX_MCP_REGISTRY_FILE may point at a local registry.toml for
+// offline use and deterministic tests. When the live fetch fails, the
+// compiler's own registry cache is used and labelled as cached; when
+// neither is available the tool says so instead of inventing names.
+import "std:fs" as fs
+import "std:os" as os
+
+dfn registry_url() -> Str:
+    return "https://raw.githubusercontent.com/velocodex-dev/velo-registry/master/registry.toml"
+
+dfn registry_trim(s: Str) -> Str:
+    var a = 0
+    var z = len(s)
+    while a < z and (s[a] == 32 or s[a] == 9 or s[a] == 13):
+        a = a + 1
+    while z > a and (s[z - 1] == 32 or s[z - 1] == 9 or s[z - 1] == 13):
+        z = z - 1
+    return slice(s, a, z)
+
+dfn registry_alias_ok(alias: Str) -> Bool:
+    if len(alias) == 0:
+        return false
+    var i = 0
+    while i < len(alias):
+        var c = alias[i]
+        var ok = c >= 97 and c <= 122
+        ok = ok or (c >= 65 and c <= 90)
+        ok = ok or (c >= 48 and c <= 57)
+        ok = ok or c == 45 or c == 95
+        if not ok:
+            return false
+        i = i + 1
+    return true
+
+dfn registry_value_ok(value: Str) -> Bool:
+    // A quoted owner/repo spec. The value itself is never displayed; it is
+    // only checked so malformed lines cannot smuggle in an alias.
+    if len(value) < 5 or value[0] != 34:
+        return false
+    var close = 0 - 1
+    var i = 1
+    while i < len(value):
+        if value[i] == 34:
+            close = i
+            break
+        i = i + 1
+    if close <= 1:
+        return false
+    var spec = slice(value, 1, close)
+    var slash = 0 - 1
+    i = 0
+    while i < len(spec):
+        var c = spec[i]
+        if c == 47:
+            if slash >= 0:
+                return false
+            slash = i
+        else:
+            var ok = c >= 97 and c <= 122
+            ok = ok or (c >= 65 and c <= 90)
+            ok = ok or (c >= 48 and c <= 57)
+            ok = ok or c == 45 or c == 95 or c == 46
+            if not ok:
+                return false
+        i = i + 1
+    return slash > 0 and slash + 1 < len(spec)
+
+// registry_aliases parses the [packages] table and returns each alias
+// once, in registry order. Comments, other tables, malformed lines, and
+// duplicate aliases are ignored.
+dfn registry_aliases(text: Str) -> [Str]:
+    var out = make_array(0, "")
+    var in_packages = false
+    var start = 0
+    var i = 0
+    while i <= len(text):
+        if i == len(text) or text[i] == 10:
+            var line = registry_trim(slice(text, start, i))
+            start = i + 1
+            if len(line) > 0 and line[0] != 35:
+                if line[0] == 91:
+                    in_packages = line == "[packages]"
+                else:
+                    if in_packages:
+                        var eq = 0 - 1
+                        var j = 0
+                        while j < len(line):
+                            if line[j] == 61:
+                                eq = j
+                                break
+                            j = j + 1
+                        if eq > 0:
+                            var alias = registry_trim(slice(line, 0, eq))
+                            if len(alias) >= 2 and alias[0] == 34 and alias[len(alias) - 1] == 34:
+                                alias = slice(alias, 1, len(alias) - 1)
+                            var value = registry_trim(slice(line, eq + 1, len(line)))
+                            if registry_alias_ok(alias) and registry_value_ok(value):
+                                var seen = false
+                                var k = 0
+                                while k < len(out):
+                                    if out[k] == alias:
+                                        seen = true
+                                    k = k + 1
+                                if not seen:
+                                    push(out, alias)
+        i = i + 1
+    return out
+
+// registry_capture runs one fixed fetch command and returns its stdout,
+// or "" on any failure. Unlike std:process capture it never panics: a
+// missing curl or a dead network is a normal result for this tool.
+dfn registry_capture(cmd: Str) -> Str:
+    var p = @pipe()
+    var h = @spawn(cmd, 0, p[1])
+    if h <= 0:
+        @close(p[0])
+        @close(p[1])
+        return ""
+    @close(p[1])
+    var raw = @alloc(4096)
+    var bytes = make_array(0, 0)
+    var n = 1
+    while n > 0:
+        [unlock-memory-partial]:
+            n = @read(p[0], raw, 4096)
+            var i = 0
+            while i < n:
+                push(bytes, @load_u8(@pfrombits(@pbits(raw) + i)))
+                i = i + 1
+    @free(raw)
+    @close(p[0])
+    var code = @wait(h)
+    if code != 0:
+        return ""
+    return str_from_bytes(bytes)
+
+dfn registry_fetch_live() -> Str:
+    var url = registry_url()
+    var text = registry_capture("curl -fsSL --connect-timeout 5 --max-time 10 " + url)
+    if len(registry_aliases(text)) > 0:
+        return text
+    text = registry_capture("wget -q -T 10 -O - " + url)
+    if len(registry_aliases(text)) > 0:
+        return text
+    return ""
+
+dfn registry_cache_path() -> Str:
+    var home = os.getenv("VELOCODEX_HOME")
+    if len(home) > 0:
+        return home + "/registry/registry.toml"
+    home = os.getenv("HOME")
+    if len(home) == 0:
+        home = os.getenv("USERPROFILE")
+    if len(home) == 0:
+        return ""
+    return home + "/.velo/registry/registry.toml"
+
+dfn registry_payload(aliases: [Str], source: Str) -> Str:
+    var out = "# Velocodex Package List\n\n"
+    out = out + source + "\n"
+    out = out + "Install: velocodex add <alias>\n\n"
+    var i = 0
+    while i < len(aliases):
+        out = out + "- " + aliases[i] + "\n"
+        i = i + 1
+    return out
+
+dfn doc_package_list() -> Str:
+    var override = os.getenv("VELOCODEX_MCP_REGISTRY_FILE")
+    if len(override) > 0:
+        if fs.exists(override):
+            var aliases = registry_aliases(fs.read_text(override))
+            if len(aliases) > 0:
+                return registry_payload(aliases, "Aliases resolved from VELOCODEX_MCP_REGISTRY_FILE.")
+        return "# Velocodex Package List\n\nUnavailable: VELOCODEX_MCP_REGISTRY_FILE does not contain a readable [packages] registry. Do not invent package names.\n"
+    var aliases = registry_aliases(registry_fetch_live())
+    if len(aliases) > 0:
+        return registry_payload(aliases, "Aliases resolved live from " + registry_url())
+    var cache = registry_cache_path()
+    if len(cache) > 0 and fs.exists(cache):
+        aliases = registry_aliases(fs.read_text(cache))
+        if len(aliases) > 0:
+            return registry_payload(aliases, "Live registry fetch failed; aliases from the local compiler registry cache (may be stale): " + cache)
+    return "# Velocodex Package List\n\nUnavailable: could not resolve " + registry_url() + " and no local compiler registry cache exists. Do not invent package names; retry when the network is available.\n"

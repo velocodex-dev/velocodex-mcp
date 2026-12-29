@@ -1,0 +1,123 @@
+// Protocol test for the direct-point MCP tools.
+// Build the server first, then run with the deterministic registry fixture:
+// VELOCODEX_MCP_REGISTRY_FILE=tests/fixtures/registry.toml \
+//   velocodex run tests/test_mcp.velo -- ./velocodex-mcp
+import "std:process" as proc
+
+dfn check_that(cond: Bool, label: Str) -> Int:
+    if cond:
+        println(f"ok   {label}")
+        return 0
+    println(f"FAIL {label}")
+    return 1
+
+dfn has_sub(hay: Str, needle: Str) -> Bool:
+    if len(needle) == 0:
+        return true
+    var i = 0
+    while i + len(needle) <= len(hay):
+        if slice(hay, i, i + len(needle)) == needle:
+            return true
+        i = i + 1
+    return false
+
+dfn nth_line(text: Str, index: Int) -> Str:
+    var start = 0
+    var seen = 0
+    var i = 0
+    while i <= len(text):
+        if i == len(text) or text[i] == 10:
+            if seen == index:
+                return slice(text, start, i)
+            seen = seen + 1
+            start = i + 1
+        i = i + 1
+    return ""
+
+dfn payload_text(payload: Str) -> Str:
+    return payload
+
+var failures = 0
+var av = args()
+var server = "./velocodex-mcp"
+if len(av) > 1:
+    server = av[1]
+
+var requests = ""
+requests = requests + "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2024-11-05\"}}\n"
+requests = requests + "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}\n"
+requests = requests + "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}\n"
+requests = requests + "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"velocodex_setup\",\"arguments\":{}}}\n"
+requests = requests + "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"name\":\"velocodex_install\",\"arguments\":{}}}\n"
+requests = requests + "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"tools/call\",\"params\":{\"name\":\"velocodex_tutorial\",\"arguments\":{}}}\n"
+requests = requests + "{\"jsonrpc\":\"2.0\",\"id\":6,\"method\":\"tools/call\",\"params\":{\"name\":\"velocodex_syntax\",\"arguments\":{}}}\n"
+requests = requests + "{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"tools/call\",\"params\":{\"name\":\"velocodex_guide\",\"arguments\":{}}}\n"
+requests = requests + "{\"jsonrpc\":\"2.0\",\"id\":8,\"method\":\"tools/call\",\"params\":{\"name\":\"velocodex_package_list\",\"arguments\":{}}}\n"
+requests = requests + "{\"jsonrpc\":\"2.0\",\"id\":9,\"method\":\"tools/call\",\"params\":{\"name\":\"velocodex_search\",\"arguments\":{\"query\":\"http\"}}}\n"
+requests = requests + "{\"jsonrpc\":\"2.0\",\"id\":10,\"method\":\"resources/list\"}\n"
+requests = requests + "{\"jsonrpc\":\"2.0\",\"id\":11,\"method\":\"resources/read\",\"params\":{\"uri\":\"velocodex://package_list\"}}\n"
+requests = requests + "{\"jsonrpc\":\"2.0\",\"id\":12,\"method\":\"ping\"}\n"
+requests = requests + "{\"jsonrpc\":\"2.0\",\"id\":13,\"method\":\"tools/call\",\"params\":{\"name\":\"velocodex_skill\",\"arguments\":{}}}\n"
+requests = requests + "{\"jsonrpc\":\"2.0\",\"id\":14,\"method\":\"tools/call\",\"params\":{\"name\":\"velocodex_skill_setup\",\"arguments\":{}}}\n"
+requests = requests + "{\"jsonrpc\":\"2.0\",\"id\":15,\"method\":\"tools/call\",\"params\":{\"name\":\"velocodex_examples\",\"arguments\":{}}}\n"
+requests = requests + "{\"jsonrpc\":\"2.0\",\"id\":16,\"method\":\"tools/call\",\"params\":{\"name\":\"velocodex_traps\",\"arguments\":{}}}\n"
+requests = requests + "{\"jsonrpc\":\"2.0\",\"id\":17,\"method\":\"resources/read\",\"params\":{\"uri\":\"velocodex://skill\"}}\n"
+
+var out = proc.feed(server, requests)
+failures = failures + check_that(len(out) > 0, "server responds")
+
+var init = nth_line(out, 0)
+failures = failures + check_that(has_sub(init, "\"version\":\"0.2.0\""), "serverInfo version 0.2.0")
+failures = failures + check_that(has_sub(init, "velocodex_package_list"), "initialize instructions name the direct tools")
+
+var tools = nth_line(out, 1)
+failures = failures + check_that(has_sub(tools, "velocodex_setup"), "tool velocodex_setup listed")
+failures = failures + check_that(has_sub(tools, "velocodex_install"), "tool velocodex_install listed")
+failures = failures + check_that(has_sub(tools, "velocodex_tutorial"), "tool velocodex_tutorial listed")
+failures = failures + check_that(has_sub(tools, "velocodex_syntax"), "tool velocodex_syntax listed")
+failures = failures + check_that(has_sub(tools, "velocodex_guide"), "tool velocodex_guide listed")
+failures = failures + check_that(has_sub(tools, "velocodex_package_list"), "tool velocodex_package_list listed")
+failures = failures + check_that(not has_sub(tools, "velocodex_search"), "no blind search tool")
+failures = failures + check_that(not has_sub(tools, "velocodex_docs"), "no generic docs tool")
+failures = failures + check_that(not has_sub(tools, "velocodex_list_tools"), "no meta list tool")
+failures = failures + check_that(has_sub(tools, "velocodex_skill"), "tool velocodex_skill listed")
+failures = failures + check_that(has_sub(tools, "velocodex_skill_setup"), "tool velocodex_skill_setup listed")
+failures = failures + check_that(has_sub(tools, "velocodex_examples"), "tool velocodex_examples listed")
+failures = failures + check_that(has_sub(tools, "velocodex_traps"), "tool velocodex_traps listed")
+
+failures = failures + check_that(has_sub(payload_text(nth_line(out, 2)), "# Velocodex Setup"), "setup payload")
+failures = failures + check_that(has_sub(payload_text(nth_line(out, 3)), "install.sh"), "install payload has Linux installer")
+failures = failures + check_that(has_sub(payload_text(nth_line(out, 3)), "install.ps1"), "install payload has Windows installer")
+failures = failures + check_that(has_sub(payload_text(nth_line(out, 4)), "show(x)"), "tutorial covers show(x)")
+failures = failures + check_that(has_sub(payload_text(nth_line(out, 4)), "pkg:velo-ui/ui"), "tutorial covers one-import UI")
+failures = failures + check_that(has_sub(payload_text(nth_line(out, 5)), "Syntax"), "syntax payload")
+failures = failures + check_that(has_sub(payload_text(nth_line(out, 6)), "VLE3303"), "guide covers platform blocks")
+failures = failures + check_that(has_sub(payload_text(nth_line(out, 6)), "(Bool, Int)"), "guide covers parse_int tuple")
+var packages = payload_text(nth_line(out, 7))
+failures = failures + check_that(has_sub(packages, "Aliases resolved from VELOCODEX_MCP_REGISTRY_FILE"), "package list resolves registry file")
+failures = failures + check_that(has_sub(packages, "- http\\n- velo-ui\\n- uuid\\n"), "package list shows alias names only in registry order")
+failures = failures + check_that(not has_sub(packages, "velocodex-dev/velo-http"), "package list hides owner/repo mapping")
+failures = failures + check_that(not has_sub(packages, "pkg:http"), "package list hides import paths")
+failures = failures + check_that(not has_sub(packages, "hidden"), "package list ignores other tables")
+failures = failures + check_that(not has_sub(packages, "broken"), "package list ignores malformed entries")
+
+failures = failures + check_that(has_sub(nth_line(out, 8), "\"code\":-32602"), "old search tool rejected with valid list")
+failures = failures + check_that(has_sub(nth_line(out, 9), "velocodex://package_list"), "resources mirror the direct tools")
+failures = failures + check_that(has_sub(nth_line(out, 10), "Velocodex Package List"), "resource read returns payload")
+failures = failures + check_that(has_sub(nth_line(out, 11), "\"id\":12"), "ping answered")
+
+failures = failures + check_that(has_sub(nth_line(out, 12), "name: velocodex"), "skill payload is the installed SKILL.md")
+failures = failures + check_that(has_sub(nth_line(out, 12), "Write this"), "skill payload has write-this table")
+failures = failures + check_that(has_sub(nth_line(out, 13), ".claude/skills/velocodex"), "skill setup names the install folder")
+failures = failures + check_that(has_sub(nth_line(out, 13), "mcpServers"), "skill setup has MCP client config")
+failures = failures + check_that(has_sub(nth_line(out, 14), "## tour.velo"), "examples payload has tour program")
+failures = failures + check_that(has_sub(nth_line(out, 14), "backend_name"), "examples payload has platform program")
+failures = failures + check_that(has_sub(nth_line(out, 15), "Assignment never declares"), "traps payload covers declaration trap")
+failures = failures + check_that(has_sub(nth_line(out, 15), "VLE3303"), "traps payload decodes VLE codes")
+failures = failures + check_that(has_sub(nth_line(out, 16), "name: velocodex"), "skill resource mirrors the skill tool")
+
+if failures == 0:
+    println("ALL PASS")
+else:
+    println(f"{failures} FAILURES")
+    panic("mcp protocol test failed")
