@@ -5,7 +5,7 @@ dfn doc_setup() -> Str:
     return """
 # Velocodex Setup
 
-Current release: Velocodex 0.3.1 (Alpha). Targets: windows_x64, linux_x64,
+Current release: Velocodex 0.3.2 (Alpha). Targets: windows_x64, linux_x64,
 linux_arm64, wasm32. There is no main function: top-level statements are the
 entry point. Indentation opens blocks, a colon ends a block header, and there
 are no braces or semicolons in ordinary code.
@@ -13,7 +13,7 @@ are no braces or semicolons in ordinary code.
 ## 1. Verify the compiler
 
     velocodex --version
-    # velocodex 0.3.1 (Alpha)
+    # velocodex 0.3.2 (Alpha)
 
 If the command is not found, call velocodex_install first.
 
@@ -95,7 +95,7 @@ dfn doc_install() -> Str:
     return """
 # Install Velocodex
 
-Current release: Velocodex 0.3.1 (Alpha), 100% self-hosting. No C, no LLVM,
+Current release: Velocodex 0.3.2 (Alpha), 100% self-hosting. No C, no LLVM,
 no other language, no other toolchain.
 
 ## One command
@@ -114,7 +114,7 @@ velocodex on your user PATH, and verifies the version.
 ## Manual download
 
 Release page:
-https://github.com/velocodex-dev/velocodex/releases/tag/v0.3.1-alpha
+https://github.com/velocodex-dev/velocodex/releases/latest
 
 Assets:
 - velocodex-windows-x64.exe  (Windows x64)
@@ -131,7 +131,7 @@ On Linux, make the binary executable and put it on PATH:
 ## Verify
 
     velocodex --version
-    # velocodex 0.3.1 (Alpha)
+    # velocodex 0.3.2 (Alpha)
 
     printf 'println("hello, velo")\\n' > hello.velo
     velocodex run hello.velo
@@ -267,7 +267,7 @@ velo.toml declares the package. type is library, app, or extension.
     name = "app"
     version = "0.1.0"
     type = "app"
-    velocodex = ">=0.3.1"
+    velocodex = ">=0.3.2"
 
 ## 7. Add a package
 
@@ -347,7 +347,7 @@ dfn doc_guide_addendum() -> Str:
 
 ---
 
-# Velocodex 0.3.1 notes (these override older text above)
+# Velocodex 0.3.2 notes (these override older text above)
 
 - show(x) prints x exactly like println(x) and returns x with its original
   type. Supported: Str, Int, Float, Bool, enums. Aggregates, Unit, and Ptr
@@ -374,6 +374,11 @@ dfn doc_guide_addendum() -> Str:
   (window_open, window_frame, window_quad, window_text, window_image,
   window_present, window_close) on Windows Direct3D 12, Linux Vulkan, and
   wasm32 in the browser. velo-gpu is its dependency and installs with it.
+- Float constants are supported, including negative values, references
+  to earlier constants, and constant folding: pub const SCALE = 4.0.
+- Float % is truncated remainder; the sign follows the dividend, so
+  5.5 % 2.0 is 1.5 and -5.5 % 2.0 is -1.5. Mixed Int/Float arithmetic
+  is still rejected; there is no implicit Int-to-Float promotion.
 - Integer overflow wraps. Float formatting follows %g with 6 significant
   digits. Runtime panics report file and line on every backend.
 """
