@@ -56,7 +56,7 @@ follow the skill instead of guessing syntax.
 
 Updating: replace the copied folder with the newer `skills/velocodex/`
 from the repository. The skill version tracks the language release named
-at the top of `SKILL.md` (currently Velocodex 0.3.1 Alpha).
+at the top of `SKILL.md` (currently Velocodex 0.3.2 Alpha).
 
 ## 3. Configure the MCP server
 
@@ -102,7 +102,7 @@ The same ten documents are resources: `velocodex://skill`,
 
 ## 4. Verify
 
-1. `velocodex --version` prints `velocodex 0.3.1 (Alpha)`. If not, call
+1. `velocodex --version` prints `velocodex 0.3.2 (Alpha)`. If not, call
    `velocodex_install`.
 2. Ask the agent for the Velocodex tool list: ten tools, no search tool.
 3. Ask it to write and run `examples/hello.velo` from the skill; it should
