@@ -48,7 +48,7 @@ generated from those exact files by `tools/gen_skill.velo`
 (`velocodex run tools/gen_skill.velo`), so the installed skill and the
 served skill can never drift.
 
-Content targets Velocodex 0.3.1 (Alpha): `show(x)`, platform header blocks
+Content targets Velocodex 0.3.2 (Alpha): `show(x)`, platform header blocks
 with `VLE3303`, per-project `.velo/cache`, `add --global`, package types,
 extension commands, and the one-import `pkg:velo-ui/ui` window API.
 
