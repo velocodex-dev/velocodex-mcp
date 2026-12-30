@@ -85,7 +85,7 @@ dfn tools_json() -> Str:
     out = out + "," + tool_json("install", "Install Velocodex: one-command installers for Linux and Windows, manual release assets, PATH, verification, VS Code extension, updating. Call this when the compiler is missing or outdated.")
     out = out + "," + tool_json("tutorial", "Velocodex tutorial: hello world, variables, dfn functions, show(x), control flow, structs, enums, match, arrays, strings, projects, packages, cross-platform builds, platform blocks, and a one-import window. Call this to learn or teach Velocodex step by step.")
     out = out + "," + tool_json("syntax", "Velocodex syntax reference: exact grammar for literals, types, imports, declarations, statements, expressions, operators, patterns, functions, directives, and platform header blocks. Call this before writing or fixing Velocodex code.")
-    out = out + "," + tool_json("guide", "Velocodex language guide: types, declarations, functions and closures, control flow, strings, modules, memory, concurrency, tooling, and the 0.3.1 notes. Call this for how the language behaves, not just how it is spelled.")
+    out = out + "," + tool_json("guide", "Velocodex language guide: types, declarations, functions and closures, control flow, strings, modules, memory, concurrency, tooling, and the 0.3.2 notes. Call this for how the language behaves, not just how it is spelled.")
     out = out + "," + tool_json("package_list", "Velocodex package list: alias names only, resolved live from registry.toml in velocodex-dev/velo-registry on every call. Call this before adding a package; never invent a package name.")
     return out + "]}"
 
