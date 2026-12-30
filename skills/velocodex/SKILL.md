@@ -8,7 +8,7 @@ description: Write, test and ship Velocodex code. Use when a task touches `.velo
 Native systems language with a script feel: indentation blocks, a colon
 after every block header, no braces, no semicolons, no `main` function.
 100% self-hosting. No C, no LLVM, no other language, no other toolchain.
-Current release: **0.3.1 (Alpha)**. Targets: `windows_x64`, `linux_x64`,
+Current release: **0.3.2 (Alpha)**. Targets: `windows_x64`, `linux_x64`,
 `linux_arm64`, `wasm32`.
 
 - **Inner loop:** edit, then `velocodex run <file.velo>` (or `velocodex run`
@@ -119,7 +119,7 @@ velocodex add http       # dependencies land in ./.velo/cache, pinned in velo.lo
 `velo.toml` declares `[package] name`, `version`, `type`
 (`library` = importable, `app` = runnable and never a dependency,
 `extension` = adds a new compiler command), and the compiler requirement
-`velocodex = ">=0.3.1"`. A project with `velo.toml` keeps its dependencies
+`velocodex = ">=0.3.2"`. A project with `velo.toml` keeps its dependencies
 inside its own `.velo/cache`, so copying the project copies its
 dependencies; it never silently reads the shared environment. A loose
 script with no `velo.toml` resolves `pkg:` from the shared environment:
@@ -209,9 +209,9 @@ irm https://raw.githubusercontent.com/velocodex-dev/velocodex/main/install.ps1 |
 
 Manual assets (Windows x64, Linux x64, Linux ARM64, VS Code `.vsix`,
 `SHA256SUMS.txt`):
-https://github.com/velocodex-dev/velocodex/releases/tag/v0.3.1-alpha
+https://github.com/velocodex-dev/velocodex/releases/latest
 
-Verify: `velocodex --version` prints `velocodex 0.3.1 (Alpha)`.
+Verify: `velocodex --version` prints `velocodex 0.3.2 (Alpha)`.
 VS Code: `code --install-extension velocodex-vscode-0.3.1.vsix`, then pick
 the Velocodex Dark or Velocodex Light theme.
 
