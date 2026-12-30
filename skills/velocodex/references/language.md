@@ -93,3 +93,12 @@ single-threaded.
 matching block compiles, the others are removed before checking. Names
 defined only for another platform are `VLE3303`. No block means ordinary
 cross-platform code. See [../examples/platform.velo](../examples/platform.velo).
+
+## Velocodex 0.3.2
+
+- Float constants are supported: `pub const SCALE = 4.0`, including
+  negative values, references to earlier constants, and constant folding.
+- Float `%` is truncated remainder, with the sign following the dividend:
+  `5.5 % 2.0` is `1.5` and `-5.5 % 2.0` is `-1.5`.
+- Mixed Int/Float arithmetic is still rejected; there is no implicit
+  Int-to-Float promotion.
