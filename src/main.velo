@@ -85,7 +85,7 @@ dfn tools_json() -> Str:
     out = out + "," + tool_json("install", "Install Velocodex: one-command installers for Linux and Windows, manual release assets, PATH, verification, VS Code extension, updating. Call this when the compiler is missing or outdated.")
     out = out + "," + tool_json("tutorial", "Velocodex tutorial: hello world, variables, dfn functions, show(x), control flow, structs, enums, match, arrays, strings, projects, packages, cross-platform builds, platform blocks, and a one-import window. Call this to learn or teach Velocodex step by step.")
     out = out + "," + tool_json("syntax", "Velocodex syntax reference: exact grammar for literals, types, imports, declarations, statements, expressions, operators, patterns, functions, directives, and platform header blocks. Call this before writing or fixing Velocodex code.")
-    out = out + "," + tool_json("guide", "Velocodex language guide: types, declarations, functions and closures, control flow, strings, modules, memory, concurrency, tooling, and the 0.3.2 notes. Call this for how the language behaves, not just how it is spelled.")
+    out = out + "," + tool_json("guide", "Velocodex language guide: types, declarations, functions and closures, control flow, strings, modules, memory, concurrency, tooling, and the 0.4.0 notes. Call this for how the language behaves, not just how it is spelled.")
     out = out + "," + tool_json("package_list", "Velocodex package list: alias names only, resolved live from registry.toml in velocodex-dev/velo-registry on every call. Call this before adding a package; never invent a package name.")
     return out + "]}"
 
@@ -124,7 +124,7 @@ dfn handle(req: Json, idRaw: Str, hasId: Bool) -> Unit:
             if len(proto) == 0:
                 proto = "2024-11-05"
             var instructions = "Velocodex documentation, direct-point tools only. Pick the tool by the job: velocodex_skill first for the workflow and rules, velocodex_skill_setup to install the skill or this server into an agent, velocodex_examples for whole runnable programs, velocodex_traps when code fails, velocodex_setup to set up, velocodex_install to install, velocodex_tutorial to learn step by step, velocodex_syntax for exact grammar before writing code, velocodex_guide for language behavior, velocodex_package_list for live registry alias names only. Never guess syntax, commands, or package names."
-            var res = "{\"protocolVersion\":\"" + esc(proto) + "\",\"capabilities\":{\"tools\":{},\"resources\":{}},\"serverInfo\":{\"name\":\"velocodex-mcp\",\"version\":\"0.2.0\"},\"instructions\":\"" + esc(instructions) + "\"}"
+            var res = "{\"protocolVersion\":\"" + esc(proto) + "\",\"capabilities\":{\"tools\":{},\"resources\":{}},\"serverInfo\":{\"name\":\"velocodex-mcp\",\"version\":\"0.3.0\"},\"instructions\":\"" + esc(instructions) + "\"}"
             ok_result(idRaw, res)
         return
     if method == "notifications/initialized" or method == "initialized":

@@ -14,7 +14,7 @@ description: Write, test and ship Velocodex code. Use when a task touches `.velo
 Native systems language with a script feel: indentation blocks, a colon
 after every block header, no braces, no semicolons, no `main` function.
 100% self-hosting. No C, no LLVM, no other language, no other toolchain.
-Current release: **0.3.2 (Alpha)**. Targets: `windows_x64`, `linux_x64`,
+Current release: **0.4.0 (Alpha)**. Targets: `windows_x64`, `linux_x64`,
 `linux_arm64`, `wasm32`.
 
 - **Inner loop:** edit, then `velocodex run <file.velo>` (or `velocodex run`
@@ -125,7 +125,7 @@ velocodex add http       # dependencies land in ./.velo/cache, pinned in velo.lo
 `velo.toml` declares `[package] name`, `version`, `type`
 (`library` = importable, `app` = runnable and never a dependency,
 `extension` = adds a new compiler command), and the compiler requirement
-`velocodex = \">=0.3.2\"`. A project with `velo.toml` keeps its dependencies
+`velocodex = \">=0.4.0\"`. A project with `velo.toml` keeps its dependencies
 inside its own `.velo/cache`, so copying the project copies its
 dependencies; it never silently reads the shared environment. A loose
 script with no `velo.toml` resolves `pkg:` from the shared environment:
@@ -136,9 +136,14 @@ Private repositories: `VELOCODEX_GITHUB_TOKEN` or `GITHUB_TOKEN`.
 
 ## Memory
 
-AutoTier: bump arena with reclaim checkpoints. No tracing GC, no reference
-counting, no borrow checker, no lifetime annotations, deterministic latency
-with no collector pauses. Ordinary code needs no memory management. Manual
+SpaceLaw is the one automatic memory system, on every target. There is
+nothing to choose or configure: no memory flags, no borrow checker, no
+lifetime annotations, and no collector pauses. Long-running loops and
+per-frame work stay flat instead of slowly growing. Ordinary code needs
+no memory management at all. The old `--mem=auto` / `--mem=region` /
+`--check-mem` options are removed; inspect decisions with
+`--explain-memory`, `--memory-diagnostic=json`, or `--stats=memory`
+(they report `law=spacelaw`). Manual
 memory is opt-in only: `[unlock-memory-partial]` with `@alloc` / `@free`
 for FFI and low-level work. Do not add manual frees to ordinary code.
 
@@ -217,8 +222,8 @@ Manual assets (Windows x64, Linux x64, Linux ARM64, VS Code `.vsix`,
 `SHA256SUMS.txt`):
 https://github.com/velocodex-dev/velocodex/releases/latest
 
-Verify: `velocodex --version` prints `velocodex 0.3.2 (Alpha)`.
-VS Code: `code --install-extension velocodex-vscode-0.3.1.vsix`, then pick
+Verify: `velocodex --version` prints `velocodex 0.4.0 (Alpha)`.
+VS Code: `code --install-extension velocodex-vscode-0.4.0.vsix`, then pick
 the Velocodex Dark or Velocodex Light theme.
 
 ## Agent setup: this skill + the MCP server
@@ -340,7 +345,7 @@ follow the skill instead of guessing syntax.
 
 Updating: replace the copied folder with the newer `skills/velocodex/`
 from the repository. The skill version tracks the language release named
-at the top of `SKILL.md` (currently Velocodex 0.3.2 Alpha).
+at the top of `SKILL.md` (currently Velocodex 0.4.0 Alpha).
 
 ## 3. Configure the MCP server
 
@@ -386,7 +391,7 @@ The same ten documents are resources: `velocodex://skill`,
 
 ## 4. Verify
 
-1. `velocodex --version` prints `velocodex 0.3.2 (Alpha)`. If not, call
+1. `velocodex --version` prints `velocodex 0.4.0 (Alpha)`. If not, call
    `velocodex_install`.
 2. Ask the agent for the Velocodex tool list: ten tools, no search tool.
 3. Ask it to write and run `examples/hello.velo` from the skill; it should

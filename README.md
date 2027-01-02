@@ -1,3 +1,5 @@
+![Velocodex](https://raw.githubusercontent.com/velocodex-dev/velocodex/main/assets/velocodex-header.svg)
+
 # velocodex-mcp
 
 Native Velocodex documentation server implementing the Model Context
@@ -48,9 +50,13 @@ generated from those exact files by `tools/gen_skill.velo`
 (`velocodex run tools/gen_skill.velo`), so the installed skill and the
 served skill can never drift.
 
-Content targets Velocodex 0.3.2 (Alpha): `show(x)`, platform header blocks
-with `VLE3303`, per-project `.velo/cache`, `add --global`, package types,
-extension commands, and the one-import `pkg:velo-ui/ui` window API.
+Content targets Velocodex 0.4.0 (Alpha): SpaceLaw, the one automatic
+memory system on every target (nothing to choose or configure, and you
+still write no memory code), `show(x)`, platform header blocks with
+`VLE3303`, Float constants and Float `%`, per-project `.velo/cache`,
+`add --global`, package types, extension commands, the
+`velocodex-vscode-0.4.0.vsix` editor extension, and the one-import
+`pkg:velo-ui/ui` window API.
 
 ## Build
 

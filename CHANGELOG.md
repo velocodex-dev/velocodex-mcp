@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.3.0
+
+- **Up to date with Velocodex 0.4.0:** every tool, the agent skill, and
+  the language reference now describe SpaceLaw, the one automatic memory
+  system on every target. There is nothing to choose or configure, and
+  you still write no memory code.
+- Editor guidance now names `velocodex-vscode-0.4.0.vsix`, and the guide
+  explains the memory diagnostics (`--explain-memory`,
+  `--memory-diagnostic=json`, `--stats=memory`) and that the old memory
+  options are gone.
+- Requires Velocodex 0.4.0 or newer.
+
 ## v0.2.0
 
 Velocodex MCP is now direct and easy to use. Instead of searching through

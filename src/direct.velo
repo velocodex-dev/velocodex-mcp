@@ -1,11 +1,11 @@
-// Direct-point documentation payloads for velocodex-mcp 0.2.0.
+// Direct-point documentation payloads for velocodex-mcp 0.3.0.
 // One tool, one job. No search: the tool name is the answer's address.
 
 dfn doc_setup() -> Str:
     return """
 # Velocodex Setup
 
-Current release: Velocodex 0.3.2 (Alpha). Targets: windows_x64, linux_x64,
+Current release: Velocodex 0.4.0 (Alpha). Targets: windows_x64, linux_x64,
 linux_arm64, wasm32. There is no main function: top-level statements are the
 entry point. Indentation opens blocks, a colon ends a block header, and there
 are no braces or semicolons in ordinary code.
@@ -13,7 +13,7 @@ are no braces or semicolons in ordinary code.
 ## 1. Verify the compiler
 
     velocodex --version
-    # velocodex 0.3.2 (Alpha)
+    # velocodex 0.4.0 (Alpha)
 
 If the command is not found, call velocodex_install first.
 
@@ -36,7 +36,7 @@ run need no file argument. A loose script needs no project:
 Install the bundled extension from the release assets, then pick the
 Velocodex Dark or Velocodex Light theme:
 
-    code --install-extension velocodex-vscode-0.3.1.vsix
+    code --install-extension velocodex-vscode-0.4.0.vsix
 
 The extension provides syntax highlighting, diagnostics, completion, hover,
 semantic tokens, snippets, and platform-block dimming. Set
@@ -95,7 +95,7 @@ dfn doc_install() -> Str:
     return """
 # Install Velocodex
 
-Current release: Velocodex 0.3.2 (Alpha), 100% self-hosting. No C, no LLVM,
+Current release: Velocodex 0.4.0 (Alpha), 100% self-hosting. No C, no LLVM,
 no other language, no other toolchain.
 
 ## One command
@@ -120,7 +120,7 @@ Assets:
 - velocodex-windows-x64.exe  (Windows x64)
 - velocodex-linux-x64        (Linux x64)
 - velocodex-linux-arm64      (Linux ARM64)
-- velocodex-vscode-0.3.1.vsix (VS Code extension)
+- velocodex-vscode-0.4.0.vsix (VS Code extension)
 - SHA256SUMS.txt             (checksums for the assets above)
 
 On Linux, make the binary executable and put it on PATH:
@@ -131,7 +131,7 @@ On Linux, make the binary executable and put it on PATH:
 ## Verify
 
     velocodex --version
-    # velocodex 0.3.2 (Alpha)
+    # velocodex 0.4.0 (Alpha)
 
     printf 'println("hello, velo")\\n' > hello.velo
     velocodex run hello.velo
@@ -139,7 +139,7 @@ On Linux, make the binary executable and put it on PATH:
 
 ## VS Code extension
 
-    code --install-extension velocodex-vscode-0.3.1.vsix
+    code --install-extension velocodex-vscode-0.4.0.vsix
 
 Then select the Velocodex Dark or Velocodex Light theme.
 
@@ -267,7 +267,7 @@ velo.toml declares the package. type is library, app, or extension.
     name = "app"
     version = "0.1.0"
     type = "app"
-    velocodex = ">=0.3.2"
+    velocodex = ">=0.4.0"
 
 ## 7. Add a package
 
@@ -347,8 +347,17 @@ dfn doc_guide_addendum() -> Str:
 
 ---
 
-# Velocodex 0.3.2 notes (these override older text above)
+# Velocodex 0.4.0 notes (these override older text above)
 
+- Memory: SpaceLaw is the one automatic memory system on Windows, Linux,
+  ARM64, and wasm32. Nothing to choose or configure, no memory flags, and
+  you still write no memory code. Long-running loops and per-frame work
+  stay flat instead of slowly growing. The old --mem=auto, --mem=region,
+  and --check-mem options are removed. To inspect memory decisions, use
+  velocodex build <file.velo> --explain-memory (or
+  --memory-diagnostic=json, --stats=memory); they report law=spacelaw.
+- Editor: velocodex-vscode-0.4.0.vsix matches this release, with Dark and
+  Light themes, semantic tokens, snippets, and platform-block dimming.
 - show(x) prints x exactly like println(x) and returns x with its original
   type. Supported: Str, Int, Float, Bool, enums. Aggregates, Unit, and Ptr
   are rejected with VLE4001. A user definition named show wins over the

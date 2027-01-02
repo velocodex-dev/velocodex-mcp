@@ -75,8 +75,12 @@ satisfy a function's return type; keep the trailing `return`.
 
 ## Memory
 
-AutoTier arena with reclaim checkpoints: no GC, no reference counting, no
-borrow checker, deterministic latency. Ordinary code manages nothing.
+SpaceLaw is the one automatic memory system on every target: nothing to
+choose or configure, no memory flags, no borrow checker, no collector
+pauses, and long-running loops stay flat. Ordinary code manages nothing.
+The old `--mem=auto` / `--mem=region` / `--check-mem` options are removed;
+`--explain-memory`, `--memory-diagnostic=json`, and `--stats=memory`
+report `law=spacelaw` when you need to inspect a decision.
 Manual memory is opt-in with `[unlock-memory-partial]`, `@alloc`, `@free`,
 mainly for FFI (`extern`, `@dlopen`, `@call_ptr`).
 
@@ -94,7 +98,7 @@ matching block compiles, the others are removed before checking. Names
 defined only for another platform are `VLE3303`. No block means ordinary
 cross-platform code. See [../examples/platform.velo](../examples/platform.velo).
 
-## Velocodex 0.3.2
+## Velocodex 0.4.0
 
 - Float constants are supported: `pub const SCALE = 4.0`, including
   negative values, references to earlier constants, and constant folding.

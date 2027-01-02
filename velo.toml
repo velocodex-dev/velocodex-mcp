@@ -1,9 +1,9 @@
 [package]
 name = "velocodex-mcp"
-version = "0.2.0"
+version = "0.3.0"
 type = "app"
 entry = "src/main.velo"
-velocodex = ">=0.3.2"
+velocodex = ">=0.4.0"
 description = "Native Velocodex MCP server and agent skill: direct-point tools, no search"
 license = "MIT OR Apache-2.0"
 
